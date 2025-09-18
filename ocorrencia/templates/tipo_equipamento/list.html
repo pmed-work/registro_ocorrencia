@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Tipos de Equipamento{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Tipos de Equipamento</h5>
+    <a href="{% url 'tipo_equipamento_create' %}" class="btn btn-light btn-sm">+ Novo Tipo de Equipamento </a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-striped table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in tipos_equipamento %}
+        <tr>
+          <td>{{ item.tipo_equipamento }}</td>
+          <td class="text-end">
+            <a href="{% url 'tipo_equipamento_edit' item.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+            <a href="{% url 'tipo_equipamento_delete' item.pk %}" class="btn btn-sm btn-outline-danger">Excluir</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="2" class="text-center text-muted">Nenhum tipo de equipamento cadastrado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

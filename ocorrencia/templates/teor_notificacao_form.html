@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+{% block title %}{% if form.instance.pk %}Editar{% else %}Novo{% endif %} Teor de Notificação{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-primary text-white">
+    <h4 class="mb-0">{% if form.instance.pk %}Editar{% else %}Novo{% endif %} Teor de Notificação</h4>
+  </div>
+
+  <form method="post" id="form-teor-notificacao" class="card-body">
+    {% csrf_token %}
+
+    <!-- Campo: Teor -->
+    <div class="mb-3">
+      <label class="form-label">Teor da Notificação <span class="text-danger">*</span></label>
+      {{ form.teor }}
+    </div>
+
+    <!-- Campo: Corpo do E-mail (Editor visual) -->
+    <div class="mb-3">
+      <label class="form-label">Corpo do E-mail</label>
+      <div id="editor" class="form-control" contenteditable="true" style="min-height: 150px;"></div>
+      {{ form.corpo_email }}
+    </div>
+
+    <!-- Variáveis disponíveis -->
+    <div class="mb-4">
+      <strong>Inserir variáveis:</strong>
+      <div class="d-flex flex-wrap gap-2 mt-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="inserirVariavel('tipo_ocorrencia', 'Tipo da Ocorrência')">Tipo da Ocorrência</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="inserirVariavel('inicio_evento', 'Início do Evento')">Início do Evento</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="inserirVariavel('local_ocorrencia', 'Local da Ocorrência')">Local da Ocorrência</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="inserirVariavel('teor_notificacao', 'Teor')">Teor</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="inserirVariavel('id', 'Número')">Número</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="inserirVariavel('descricao_ocorrencia', 'Descrição')">Descrição</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="inserirVariavel('observacao_ocorrencia', 'Observações')">Observações</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="inserirVariavel('responsabilidade', 'Responsabilidade')">Responsabilidade</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="inserirVariavel('causa_global', 'Causa Global')">Causa Global</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="inserirVariavel('causa_raiz', 'Causa Raiz')">Causa Raiz</button>
+      </div>
+    </div>
+    <!-- Campo: Teor -->
+    <div class="form-check mb-3">
+      <label class="form-label">Disparo de E-mail Automático.</label>
+      {{ form.envio_automatico }}
+    </div>
+
+    <h6 class="text-muted mt-4">E-mails para Notificação</h6>
+
+    {{ email_formset.management_form }}
+
+    <table class="table table-sm table-bordered align-middle" id="email-table">
+      <thead class="table-light">
+        <tr>
+          <th class="w-100">E-mail</th>
+          <th style="width: 50px;">&nbsp;</th>
+        </tr>
+      </thead>
+      <tbody id="email-rows">
+        {% for form in email_formset %}
+          <tr>
+            <td>
+              {{ form.email }}
+              {{ form.id }}           {# ← campo hidden com emails-0-id #}
+              {{ form.teor_notificacao }}  {# ← campo hidden se existir #}
+            </td>
+            <td class="text-center">
+              {{ form.DELETE }}
+              <button type="button" class="btn btn-sm btn-link text-danger {% if form.instance.pk %}remove-existing-row{% else %}remove-row{% endif %}" title="Remover">
+                <i class="bi bi-x-circle"></i>
+              </button>
+            </td>
+          </tr>
+        {% endfor %}
+
+      </tbody>
+    </table>
+
+    <button type="button" class="btn btn-outline-primary btn-sm mb-3" onclick="addEmailRow()">+ Adicionar e-mail</button>
+
+
+
+    <!-- Botões -->
+    <div class="d-flex justify-content-end gap-2">
+      <a href="{% url 'teor_notificacao_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary">Salvar</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const variaveisDisponiveis = {
+    tipo_ocorrencia: 'Tipo da Ocorrência',
+    inicio_evento: 'Início do Evento',
+    local_ocorrencia: 'Local da Ocorrência',
+    teor_notificacao: 'Teor',
+    id: 'Número',
+    descricao_ocorrencia: 'Descrição',
+    observacao_ocorrencia: 'Observações',
+    responsabilidade: 'Responsabilidade',
+    causa_global: 'Causa Global',
+    causa_raiz: 'Causa Raiz',
+  };
+  
+  document.addEventListener('DOMContentLoaded', () => {
+    const editor = document.getElementById('editor');
+    const hiddenInput = document.getElementById('id_corpo_email');
+    const VAR_RE = /\[\[\s*([\w_]+)\s*\]\]/g;
+  
+    function makeChip(nome, rotulo) {
+      const span = document.createElement('span');
+      span.className = 'variable-chip text-dark px-2 py-1 rounded d-inline-block me-1 mb-1';
+      span.contentEditable = 'false';
+      span.dataset.value = nome;
+      span.innerHTML = `${rotulo} <span class="text-danger ms-1" style="cursor:pointer;" onclick="this.parentElement.remove()"><b>✕</b></span>`;
+      return span;
+    }
+  
+    // Converte todos os [[ var ]] em chips, em qualquer profundidade do DOM
+    function replaceMarkersEverywhere(rootEl) {
+      // Usamos TreeWalker para capturar TODOS os nós de texto
+      const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+      const textNodes = [];
+      let n;
+      while ((n = walker.nextNode())) textNodes.push(n);
+  
+      textNodes.forEach(node => {
+        // Ignora textos que já estão dentro de um chip
+        if (node.parentElement && node.parentElement.closest('.variable-chip')) return;
+  
+        const text = node.nodeValue;
+        if (!text || !text.includes('[[')) return;
+  
+        let lastIndex = 0;
+        let match;
+        VAR_RE.lastIndex = 0;
+        const frag = document.createDocumentFragment();
+  
+        while ((match = VAR_RE.exec(text)) !== null) {
+          const before = text.slice(lastIndex, match.index);
+          if (before) frag.appendChild(document.createTextNode(before));
+  
+          const nome = match[1];
+          const rotulo = variaveisDisponiveis[nome] || nome;
+          frag.appendChild(makeChip(nome, rotulo));
+  
+          lastIndex = VAR_RE.lastIndex;
+        }
+        const after = text.slice(lastIndex);
+        if (after) frag.appendChild(document.createTextNode(after));
+  
+        // Substitui o nó de texto antigo pelo fragmento (texto + chips)
+        node.parentNode.replaceChild(frag, node);
+      });
+    }
+  
+    // Carrega o HTML salvo (preserva <b>, <div>, <br>, etc.) e converte marcadores para chips
+    const valorSalvo = `{{ form.initial.corpo_email|default_if_none:''|escapejs }}`;
+    if (valorSalvo) {
+      editor.innerHTML = valorSalvo;
+      replaceMarkersEverywhere(editor);
+    }
+  
+    // Inserir chip na posição do cursor
+    window.inserirVariavel = function (nome, rotulo) {
+      const chip = makeChip(nome, rotulo);
+      insertAtCursor(editor, chip);
+      editor.focus();
+    };
+  
+    function insertAtCursor(container, element) {
+      const sel = window.getSelection();
+      if (!sel.rangeCount) {
+        container.appendChild(element);
+        return;
+      }
+      const range = sel.getRangeAt(0);
+      range.deleteContents();
+      range.insertNode(element);
+      // posiciona após o chip
+      range.setStartAfter(element);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+  
+    // No submit, preserva o HTML, substituindo chips por [[ var ]]
+    const form = document.getElementById('form-teor-notificacao');
+    if (form) {
+      form.addEventListener('submit', () => {
+        const clone = editor.cloneNode(true);
+        clone.querySelectorAll('.variable-chip').forEach(span => {
+          const nome = span.dataset.value;
+          const marcador = document.createTextNode(`[[ ${nome} ]]`);
+          span.replaceWith(marcador);
+        });
+        hiddenInput.value = clone.innerHTML.trim();
+        // console.log('HTML salvo:', hiddenInput.value);
+      });
+    }
+  });
+  </script>
+  
+  <script>
+    // (seus scripts de formset de e-mails permanecem como já estavam)
+    function addEmailRow() {
+      const totalForms = document.getElementById('id_emails-TOTAL_FORMS');
+      const currentCount = parseInt(totalForms.value);
+      const tableBody = document.getElementById('email-rows');
+  
+      const inputName = `emails-${currentCount}-email`;
+      const inputId = `id_emails-${currentCount}-email`;
+      const deleteName = `emails-${currentCount}-DELETE`;
+      const deleteId = `id_emails-${currentCount}-DELETE`;
+  
+      const newRow = document.createElement('tr');
+      newRow.innerHTML = `
+        <td>
+          <input type="email" name="${inputName}" class="form-control" id="${inputId}" placeholder="exemplo@dominio.com">
+        </td>
+        <td class="text-center">
+          <span style="display: none !important;">
+            <input type="checkbox" name="${deleteName}" id="${deleteId}">
+          </span>
+          <button type="button" class="btn btn-sm btn-link text-danger remove-existing-row" title="Remover">
+            <i class="bi bi-x-circle"></i>
+          </button>
+        </td>
+      `;
+  
+      tableBody.appendChild(newRow);
+      totalForms.value = currentCount + 1;
+    }
+  
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.remove-row')) {
+        e.preventDefault();
+        e.target.closest('tr').remove();
+        const totalForms = document.getElementById('id_emails-TOTAL_FORMS');
+        const rows = document.querySelectorAll('#email-rows tr');
+        totalForms.value = rows.length;
+      }
+    });
+  
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.remove-existing-row').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const row = button.closest('tr');
+          const deleteCheckbox = row.querySelector('input[type="checkbox"][name$="-DELETE"]');
+          if (deleteCheckbox) {
+            deleteCheckbox.checked = true;
+            row.classList.add('d-none');
+          }
+        });
+      });
+    });
+  </script>
+    
+  
+  
+
+<style>
+
+  .remove-row {
+    padding: 0;
+    font-size: 1.2rem;
+    line-height: 1;
+    border: none;
+    background: none;
+  }
+  
+  .remove-row:hover {
+    color: #b02a37; /* vermelho mais escuro no hover */
+    text-decoration: none;
+  }
+
+  .variable-chip {
+    background-color: #f8f9fa;           
+    border: 1px solid #86b7fe;           
+    color: #212529;
+    border-radius: 20px;
+    padding: 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+  
+  .variable-chip .remove-btn {
+    font-weight: bold;
+    font-family: monospace;
+    color: #dc3545;
+    cursor: pointer;
+    font-size: 1.1rem;
+  }
+  
+  .variable-chip .remove-btn:hover {
+    text-decoration: underline;
+  }
+  </style>
+  
+{% endblock %}

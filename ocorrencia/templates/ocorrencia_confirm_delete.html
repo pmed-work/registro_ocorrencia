@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Excluir Ocorrência{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-danger text-white">
+    <h4 class="mb-0">Confirmar Exclusão</h4>
+  </div>
+  <form method="post" class="card-body">
+      {% csrf_token %}
+      <p>Tem certeza de que deseja excluir a ocorrência
+         <strong>#{{ object.id_ocorrencia }}</strong>?</p>
+
+      <div class="d-flex justify-content-end gap-2">
+          <a href="{% url 'ocorrencia_list' %}"
+             class="btn btn-outline-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-danger">Excluir</button>
+      </div>
+  </form>
+</div>
+{% endblock %}

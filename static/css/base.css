@@ -1,0 +1,141 @@
+ /* ---------- Variáveis ---------- */
+ :root {
+    --header-h: 56px;
+    --sidebar-w: 200px;
+    --sidebar-w-collapsed: 64px;
+    --area-btn-h: 42px; /* altura aproximada do botão selector  */
+    --area-gap: 8px; /* espaço entre botão e lista           */
+  }
+  
+  /* ---------- Grid ---------- */
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    display: grid;
+    grid-template:
+      'header header' var(--header-h)
+      'sidebar main' 1fr
+      / var(--sidebar-w) 1fr;
+    margin: 0;
+  }
+  #topbar {
+    grid-area: header;
+    z-index: 1030;
+  }
+  #sidebar {
+    grid-area: sidebar;
+    overflow-y: auto;
+  }
+  #page-content {
+    grid-area: main;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .content-scroll {
+    flex: 1 1 auto;
+    overflow: auto;
+  }
+  
+  /* =========================================================
+                   ↓↓↓       ESTADO RECOLHIDO DO SIDEBAR                ↓↓↓
+                   ========================================================= */
+  body.sidebar-collapsed {
+    grid-template-columns: var(--sidebar-w-collapsed) 1fr;
+    overflow-x: hidden;
+  }
+  body.sidebar-collapsed #sidebar {
+    width: var(--sidebar-w-collapsed);
+    overflow-x: hidden;
+  }
+  
+  body.sidebar-collapsed #sidebar .bi {
+    margin-right: 0 !important;
+  }
+  /* links: texto some, ícone central */
+  #sidebar .nav-link {
+    display: flex;
+    align-items: center;
+  }
+  #sidebar .nav-link .bi {
+    margin-right: 0.5rem;
+  }
+  body.sidebar-collapsed #sidebar .link-text {
+    display: none;
+  }
+  body.sidebar-collapsed #sidebar .nav-link .bi {
+    margin: 0;
+    justify-content: center;
+  }
+  
+  /* botão selector */
+  #sidebar .dropdown-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #sidebar .dropdown-toggle .bi {
+    margin-right: 0.5rem;
+  }
+  body.sidebar-collapsed #sidebar .dropdown-label {
+    display: none;
+  }
+  body.sidebar-collapsed #sidebar .dropdown-toggle {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  body.sidebar-collapsed #sidebar .dropdown-toggle .bi {
+    margin: 0;
+  }
+  
+  /* =========================================================
+                   ↓↓↓        LISTA DE ÁREA  (FORA DO SIDEBAR)           ↓↓↓
+                   ========================================================= */
+  #area-menu {
+    position: fixed;
+    bottom: calc(20px + var(--area-btn-h) + var(--area-gap));
+    left: 0; /* mesmo X do botão */
+    width: var(--sidebar-w);
+    background: #fff;
+    border-radius: 0.25rem;
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+    display: none; /* controlado via JS */
+    padding: 0; /* sem padding interno */
+    margin: 0; /* sem margens        */
+    z-index: 1050;
+  }
+  body.sidebar-collapsed #area-menu {
+    width: 180px;
+  }
+  
+  /* itens da lista */
+  #area-menu .list-group-item {
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: justify;
+    padding: 0.5rem 1rem;
+  }
+  #area-menu .list-group-item:hover {
+    background: #f1f1f1;
+  }
+  #area-menu .list-group-item .bi {
+    margin-right: 0.5rem;
+  }
+  
+  /* lista recolhida → ícone central, texto oculto, padding zero */
+  body.sidebar-collapsed #area-menu .list-group-item {
+    justify-content: flex-start; /* alinha tudo à esquerda  */
+    padding-left: 0.75rem; /* mesmo respiro do menu aberto */
+  }
+  body.sidebar-collapsed #area-menu .list-group-item .bi {
+    margin-right: 0.5rem; /* igual ao estado aberto  */
+  }
+.modal-content .modal-header,
+.modal-content .modal-footer {
+  border: none;
+}
+

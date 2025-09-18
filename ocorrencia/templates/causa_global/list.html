@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Causas Globais{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Causas Globais</h5>
+    <a href="{% url 'causa_global_create' %}" class="btn btn-light btn-sm">+ Nova Causa Global</a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-striped table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in causas_globais %}
+        <tr>
+          <td>{{ item.causa_global }}</td>
+          <td class="text-end">
+            <a href="{% url 'causa_global_edit' item.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+            <a href="{% url 'causa_global_delete' item.pk %}" class="btn btn-sm btn-outline-danger">Excluir</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="2" class="text-center text-muted">Nenhuma causa global cadastrada.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard de Ocorrências{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <style>
+    .dashboard-card {
+      border-left: 5px solid #0d6efd;
+      padding: 1rem;
+      background: #f8f9fa;
+      margin-bottom: 1rem;
+    }
+    .dashboard-scrollable {
+        max-height: 90vh; /* altura máxima da área de gráficos */
+        overflow-y: auto;
+        padding-right: 1rem;
+        margin-bottom: 2rem;
+        border-top: 1px solid #dee2e6;
+        border-bottom: 1px solid #dee2e6;
+    }
+      
+      /* Já estava definido anteriormente: */
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+        margin-bottom: 2rem;
+    }
+      
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <h2 class="mb-4">Dashboard de Ocorrências</h2>
+
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="dashboard-card">
+        <h6>Total de Ocorrências</h6>
+        <h3>{{ total_ocorrencias }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="dashboard-card">
+        <h6>Ocorrências Abertas</h6>
+        <h3>{{ abertas }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="dashboard-card">
+        <h6>Ocorrências Enviadas</h6>
+        <h3>{{ enviadas }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="dashboard-card">
+        <h6>Ocorrências Concluídas</h6>
+        <h3>{{ concluidas }}</h3>
+      </div>
+    </div>
+  </div>
+
+<div class="dashboard-scrollable">
+    <div class="row">
+      <!-- Gráfico 1 -->
+      <div class="col-12 col-md-6">
+        <h5 class="text-center mb-2">Ocorrências por Causa Global</h5>
+        <div class="chart-container">
+          <canvas id="graficoCausa"></canvas>
+        </div>
+      </div>
+  
+      <!-- Gráfico 2 -->
+      <div class="col-12 col-md-6">
+        <h5 class="text-center mb-2">Ocorrências por Gestão</h5>
+        <div class="chart-container">
+          <canvas id="graficoGestao"></canvas>
+        </div>
+      </div>
+  
+      <!-- Gráfico 3 -->
+      <div class="col-12 col-md-6">
+        <h5 class="text-center mb-2">Ocorrências por Estado</h5>
+        <div class="chart-container">
+          <canvas id="graficoEstado"></canvas>
+        </div>
+      </div>
+  
+      <!-- Gráfico 4 -->
+      <div class="col-12 col-md-6">
+        <h5 class="text-center mb-2">Ocorrências por Mês</h5>
+        <div class="chart-container">
+          <canvas id="graficoMes"></canvas>
+        </div>
+      </div>
+  
+      <!-- Gráfico 5 -->
+      <div class="col-12">
+        <h5 class="text-center mb-2">Ocorrências por Teor de Notificação</h5>
+        <div class="chart-container">
+          <canvas id="graficoTeor"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const graficoCausa = new Chart(document.getElementById('graficoCausa'), {
+        type: 'bar',
+        data: {
+          labels: {{ causas_labels|safe }},
+          datasets: [{
+            label: 'Ocorrências por Causa Global',
+            data: {{ causas_data|safe }},
+            backgroundColor: '#0d6efd'
+          }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+      });
+
+      const graficoGestao = new Chart(document.getElementById('graficoGestao'), {
+        type: 'pie',
+        data: {
+          labels: {{ gestao_labels|safe }},
+          datasets: [{
+            label: 'Ocorrências por Gestão',
+            data: {{ gestao_data|safe }},
+            backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1']
+          }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+      });
+
+      const graficoEstado = new Chart(document.getElementById('graficoEstado'), {
+        type: 'doughnut',
+        data: {
+          labels: {{ estados_labels|safe }},
+          datasets: [{
+            label: 'Ocorrências por Estado',
+            data: {{ estados_data|safe }},
+            backgroundColor: ['#0dcaf0', '#fd7e14', '#20c997', '#6610f2', '#6c757d']
+          }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+      });
+
+      const graficoMes = new Chart(document.getElementById('graficoMes'), {
+        type: 'line',
+        data: {
+          labels: {{ meses_labels|safe }},
+          datasets: [{
+            label: 'Ocorrências por Mês',
+            data: {{ meses_data|safe }},
+            borderColor: '#198754',
+            backgroundColor: 'rgba(25, 135, 84, 0.2)',
+            tension: 0.3
+          }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+      });
+
+      const graficoTeor = new Chart(document.getElementById('graficoTeor'), {
+        type: 'bar',
+        data: {
+          labels: {{ teor_labels|safe }},
+          datasets: [{
+            label: 'Ocorrências por Teor de Notificação',
+            data: {{ teor_data|safe }},
+            backgroundColor: '#dc3545'
+          }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+      });
+    });
+  </script>
+{% endblock %}

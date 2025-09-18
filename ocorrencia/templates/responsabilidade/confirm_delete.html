@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Excluir Causa Global{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-danger text-white">
+    <h5 class="mb-0">Confirmar Exclusão</h5>
+  </div>
+  <div class="card-body">
+    <p>Tem certeza que deseja excluir a causa global: <strong>{{ object.responsabilidade }}</strong>?</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="d-flex justify-content-end gap-2">
+        <a href="{% url 'responsabilidade_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-danger">Excluir</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

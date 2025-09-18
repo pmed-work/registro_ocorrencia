@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if form %}{% if form.instance.pk %}Editar{% else %}Nova{% endif %} Ocorrência
+    {% else %}Ocorrência {{ oc.id }}{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="content-scroll">
+  <div class="card shadow-sm h-100 w-100 d-flex flex-column">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+      <h4 class="mb-0">
+        {% if form %}
+          {% if form.instance.pk %}Editar{% else %}Nova{% endif %} Ocorrência
+        {% else %}
+          Ocorrência #{{ oc.id }}
+        {% endif %}
+      </h4>
+      <span class="badge bg-light text-dark">
+        {% if form %}{{ form.instance.status|default:"Aberto" }}{% else %}{{ oc.status }}{% endif %}
+      </span>
+    </div>
+
+    <div class="card-body">
+      {% if form %}
+      <form method="post">
+        {% csrf_token %}
+        {% if form.errors %}
+          <div class="alert alert-danger">
+            <strong>Erros no formulário:</strong>
+            <ul>
+              {% for field in form %}
+                {% for error in field.errors %}
+                  <li><strong>{{ field.label }}</strong>: {{ error }}</li>
+                {% endfor %}
+              {% endfor %}
+              {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      {% endif %}
+
+      <!-- Seção 1: Dados do Evento -->
+      <h6 class="text-muted">Dados do Evento</h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label">Início do Evento</label>
+          {% if form %}{{ form.inicio_evento }}{% else %}
+            <input type="text" class="form-control" readonly value="{{ oc.inicio_evento|date:'d/m/Y H:i' }}">
+          {% endif %}
+        </div>
+        
+        {% if oc.status == 'Concluída' %}
+          <div class="col-md-4">
+            <label class="form-label">Término do Evento</label>
+            {% if form %}{{ form.termino_evento }}{% else %}
+              <input type="text" class="form-control" readonly value="{{ oc.termino_evento|date:'d/m/Y H:i' }}">
+            {% endif %}
+          </div>
+        {% endif %}  
+
+        <div class="col-md-4">
+          <label class="form-label">Gestão</label>
+          {% if form %}{{ form.gestao }}{% else %}
+            <input type="text" class="form-control" readonly value="{{ oc.gestao }}">
+          {% endif %}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Local Ocorrência</label>
+          {% if form %}
+            <select name="local_ocorrencia" id="id_local" class="form-select"
+                    data-locais-json='{{ locais_json }}'>
+              <option value="">— selecione —</option>
+              {% for local in form.fields.local_ocorrencia.queryset %}
+                <option value="{{ local.id }}"
+                  {% if form.initial.local_ocorrencia|stringformat:"s" == local.id|stringformat:"s" %}selected{% endif %}>
+                  {{ local.nome }}
+                </option>
+              {% endfor %}
+            </select>
+          {% else %}
+            <input type="text" class="form-control" readonly value="{{ oc.local_ocorrencia }}">
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Seção 2: Localização -->
+      <h6 class="text-muted">Localização</h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label">Estado</label>
+          {% if form %}{{ form.estado }}{% else %}
+            <input type="text" class="form-control" readonly value="{{ oc.estado }}">
+          {% endif %}
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Município</label>
+          {% if form %}{{ form.municipio }}{% else %}
+            <input type="text" class="form-control" readonly value="{{ oc.municipio }}">
+          {% endif %}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Endereço</label>
+          {% if form %}{{ form.endereco }}{% else %}
+            <input type="text" class="form-control" readonly value="{{ oc.endereco }}">
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Referência</label>
+          {% if form %}{{ form.referencia }}{% else %}
+            <input type="text" class="form-control" readonly value="{{ oc.referencia }}">
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Seção 3: Detalhes Técnicos -->
+      <h6 class="text-muted">Detalhes Técnicos</h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label">Tipo do Equipamento</label>
+          {% if form %}{{ form.tipo_equipamento }}{% else %}
+            <input type="text" class="form-control" readonly value="{{ oc.tipo_equipamento }}">
+          {% endif %}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Equipamento</label>
+          {% if form %}{{ form.equipamento }}{% else %}
+            <input type="text" class="form-control" readonly value="{{ oc.equipamento }}">
+          {% endif %}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Causa Global</label>
+          {% if form %}{{ form.causa_global }}{% else %}
+            <input type="text" class="form-control" readonly value="{{ oc.causa_global }}">
+          {% endif %}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Fator Gerador</label>
+          {% if form %}
+            <select name="fator_gerador" id="id_fator_gerador" class="form-select"
+                    data-selected="{{ form.initial.fator_gerador|default_if_none:'' }}">
+              <option value="">— selecione —</option>
+            </select>
+          {% else %}
+            <input type="text" class="form-control" readonly value="{{ oc.fator_gerador }}">
+          {% endif %}
+
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Causa Raiz</label>
+          {% if form %}
+          <select name="causa_raiz" id="id_causa_raiz" class="form-select"
+                  data-selected="{{ form.initial.causa_raiz|default_if_none:'' }}">
+            <option value="">— selecione —</option>
+          </select>
+          {% else %}
+            <input type="text" class="form-control" readonly value="{{ oc.causa_raiz }}">
+          {% endif %}
+
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Responsabilidade</label>
+          {% if form %}{{ form.responsabilidade }}{% else %}
+            <input type="text" class="form-control" readonly value="{{ oc.responsabilidade }}">
+          {% endif %}
+        </div>
+        <div class="col-md-12">
+          <label class="form-label">Teor da Notificação</label>
+          {% if form %}{{ form.teor_notificacao }}{% else %}
+            <textarea class="form-control" rows="3" readonly>{{ oc.teor_notificacao }}</textarea>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Seção 4: Narrativa -->
+      <h6 class="text-muted">Narrativa</h6>
+      <div class="mb-3">
+        <label class="form-label">Descrição da Ocorrência</label>
+        {% if form %}{{ form.descricao_ocorrencia }}{% else %}
+          <textarea class="form-control" rows="3" readonly>{{ oc.descricao_ocorrencia }}</textarea>
+        {% endif %}
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Observação da Ocorrência</label>
+        {% if form %}{{ form.observacao_ocorrencia }}{% else %}
+          <textarea class="form-control" rows="3" readonly>{{ oc.observacao_ocorrencia }}</textarea>
+        {% endif %}
+      </div>
+
+      <!-- Botões -->
+      <div class="d-flex justify-content-end gap-2">
+        <a href="{% url 'ocorrencia_list' %}" class="btn btn-outline-secondary">Voltar</a>
+      {% if form %}
+
+        <button type="submit" class="btn btn-primary">Salvar Ocorrência</button>
+      {% else %}
+        {% if oc.status == "Aberto" %}
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalConfirmarEnvio">
+          Enviar Notificação
+        </button>
+        {% endif %}
+
+        <!-- Botão Concluir (se status Enviado) -->
+        {% if oc.status == "Enviado" %}
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalConfirmarConclusao">
+          Concluir
+        </button>
+        {% endif %}
+      {% endif %}
+      </div>
+
+      {% if form %}
+      </form>
+      {% endif %}
+      {% if oc.id %}
+        <div class="modal fade" id="modalConfirmarEnvio" tabindex="-1">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <form method="post" action="{% url 'ocorrencia_enviar' oc.id %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                  <h5 class="modal-title">Confirmar Envio</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                  <p>Tem certeza que deseja enviar esta notificação?</p>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                  <button type="submit" class="btn btn-primary">Sim, Enviar</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="modal fade" id="modalConfirmarConclusao" tabindex="-1">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <form method="post" action="{% url 'ocorrencia_concluir' oc.id %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                  <h5 class="modal-title">Confirmar Conclusão</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="mb-2">
+                    <label class="form-label">Data de Fim do Evento:</label>
+                    <input type="datetime-local" class="form-control" name="termino_evento" required>
+                  </div>
+                  <p>Tem certeza que deseja concluir esta ocorrência?</p>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                  <button type="submit" class="btn btn-success">Sim, Concluir</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+      
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+
+  {% if form %}
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const localSelect = document.getElementById('id_local');
+      const estadoInput = document.getElementById('id_estado');
+      const municipioInput = document.getElementById('id_municipio');
+      const enderecoInput = document.getElementById('id_endereco');
+      const referenciaInput = document.getElementById('id_referencia');
+    
+      let locaisData = [];
+    
+      try {
+        locaisData = JSON.parse(localSelect.getAttribute('data-locais-json') || '[]');
+      } catch (e) {
+        console.error("Erro ao interpretar JSON de locais:", e);
+      }
+    
+      // Carrega estados antes de tudo
+      fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome')
+        .then(r => r.json())
+        .then(estados => {
+          estadoInput.innerHTML = '<option value="">— selecione —</option>' +
+            estados.map(e => `<option value="${e.sigla}">${e.nome}</option>`).join('');
+    
+          inicializarFormulario();
+        })
+        .catch(e => {
+          console.error('Erro ao carregar estados IBGE:', e);
+        });
+    
+      function carregarMunicipiosPorEstado(estadoSigla, municipioSelecionado = null) {
+        if (!estadoSigla) {
+          municipioInput.innerHTML = '<option value="">— selecione o estado primeiro —</option>';
+          return;
+        }
+    
+        municipioInput.innerHTML = '<option value="">Carregando…</option>';
+        fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${estadoSigla}/municipios`)
+          .then(r => r.json())
+          .then(muns => {
+            municipioInput.innerHTML = '<option value="">— selecione —</option>' +
+              muns.map(m => `<option value="${m.nome}">${m.nome}</option>`).join('');
+            if (municipioSelecionado) {
+              municipioInput.value = municipioSelecionado;
+            }
+          })
+          .catch(() => {
+            municipioInput.innerHTML = '<option value="">(erro ao carregar municípios)</option>';
+          });
+      }
+    
+      function preencherCamposDoLocal(localId) {
+        const local = locaisData.find(loc => loc.id == localId);
+        if (local) {
+          estadoInput.value = local.estado || '';
+          enderecoInput.value = local.endereco || '';
+          if (referenciaInput) referenciaInput.value = local.referencia || '';
+          carregarMunicipiosPorEstado(local.estado, local.municipio);
+        }
+      }
+    
+      function inicializarFormulario() {
+        if (localSelect.value) {
+          preencherCamposDoLocal(localSelect.value);
+        } else {
+          const currentUF = '{{ form.initial.estado|escapejs }}';
+          const currentMun = '{{ form.initial.municipio|escapejs }}';
+          if (currentUF) {
+            estadoInput.value = currentUF;
+            carregarMunicipiosPorEstado(currentUF, currentMun);
+          }
+        }
+      }
+    
+      estadoInput.addEventListener('change', () => {
+        carregarMunicipiosPorEstado(estadoInput.value);
+      });
+    
+      localSelect.addEventListener('change', (e) => {
+        preencherCamposDoLocal(e.target.value);
+      });
+    });
+    
+    </script>
+    
+  
+
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const selGestao = document.getElementById('id_gestao');
+      const selLocal = document.getElementById('id_local');
+  
+      function loadLocais(gestaoId, selectedId = null) {
+        selLocal.innerHTML = '<option value="">Carregando…</option>';
+        if (!gestaoId) {
+          selLocal.innerHTML = '<option value="">— selecione a gestão —</option>';
+          return;
+        }
+  
+        fetch(`/ajax/gestao/${gestaoId}/locais/`)
+          .then(r => r.json())
+          .then(data => {
+            selLocal.innerHTML = '<option value="">— selecione —</option>' +
+              data.map(l => `<option value="${l.id}">${l.nome}</option>`).join('');
+            if (selectedId) selLocal.value = selectedId;
+          })
+          .catch(() => selLocal.innerHTML = '<option value="">(erro ao carregar)</option>');
+      }
+  
+      selGestao.addEventListener('change', () => loadLocais(selGestao.value));
+  
+      const initialGestao = '{{ form.initial.gestao|default_if_none:"" }}';
+      const initialLocal = '{{ form.initial.local_ocorrencia|default_if_none:"" }}';
+      if (initialGestao) {
+        loadLocais(initialGestao, initialLocal);
+      }
+    });
+  </script>
+  <script>
+    const fatoresData = {{ fatores_json|safe }};
+    const causasData = {{ causas_raiz_json|safe }};
+  
+    document.addEventListener('DOMContentLoaded', () => {
+      const selCausaGlobal = document.getElementById('id_causa_global');
+      const selFator = document.getElementById('id_fator_gerador');
+      const selRaiz = document.getElementById('id_causa_raiz');
+  
+      function filtrarFatores(causaId) {
+        const fatoresFiltrados = fatoresData.filter(f => f.causa_global_id == causaId);
+        selFator.innerHTML = '<option value="">— selecione —</option>' +
+          fatoresFiltrados.map(f => `<option value="${f.id}">${f.fator_gerador}</option>`).join('');
+  
+        const selected = selFator.getAttribute('data-selected');
+        if (selected) selFator.value = selected;
+        selFator.dispatchEvent(new Event('change'));
+      }
+  
+      function filtrarCausas(fatorId) {
+        const causasFiltradas = causasData.filter(c => c.fator_gerador_id == fatorId);
+        selRaiz.innerHTML = '<option value="">— selecione —</option>' +
+          causasFiltradas.map(c => `<option value="${c.id}">${c.causa_raiz}</option>`).join('');
+  
+        const selected = selRaiz.getAttribute('data-selected');
+        if (selected) selRaiz.value = selected;
+      }
+  
+      selCausaGlobal.addEventListener('change', () => {
+        selFator.setAttribute('data-selected', '');
+        selRaiz.setAttribute('data-selected', '');
+        filtrarFatores(selCausaGlobal.value);
+      });
+  
+      selFator.addEventListener('change', () => {
+        selRaiz.setAttribute('data-selected', '');
+        filtrarCausas(selFator.value);
+      });
+  
+      // Modo edição: preenche os campos já selecionados
+      if (selCausaGlobal.value) filtrarFatores(selCausaGlobal.value);
+      if (selFator.getAttribute('data-selected')) filtrarCausas(selFator.getAttribute('data-selected'));
+    });
+  </script>
+  
+    
+    {{ block.super }}
+  {% endif %}
+{% endblock %}

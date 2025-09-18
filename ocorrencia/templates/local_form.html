@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{% if form.instance.pk %}Editar{% else %}Novo{% endif %} Local{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-primary text-white">
+    <h4 class="mb-0">{% if form.instance.pk %}Editar{% else %}Novo{% endif %} Local de Ocorrência</h4>
+  </div>
+  <form method="post" class="card-body">
+      {% csrf_token %}
+      <div class="row g-3 mb-3">
+          <div class="col-md-6">{{ form.gestao.label_tag }}{{ form.gestao }}</div>
+          <div class="col-md-6">{{ form.nome.label_tag }}{{ form.nome }}</div>
+          <div class="col-md-2">{{ form.estado.label_tag }}{{ form.estado }}</div>
+          <div class="col-md-4">{{ form.municipio.label_tag }}{{ form.municipio }}</div>
+          <div class="col-md-6">{{ form.endereco.label_tag }}{{ form.endereco }}</div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+          <a href="{% url 'local_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+      </div>
+  </form>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const selUF  = document.getElementById('id_estado');
+  const selMun = document.getElementById('id_municipio');
+
+  /* 1. Carrega todos os estados */
+  fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome')
+    .then(r => r.json())
+    .then(estados => {
+        selUF.innerHTML =
+          '<option value="">— selecione —</option>' +
+          estados.map(e => `<option value="${e.sigla}">${e.nome}</option>`).join('');
+
+        /* Se estamos editando, seleciona o valor existente */
+        const currentUF = '{{ form.initial.estado|escapejs }}';
+        if (currentUF) {
+            selUF.value = currentUF;
+            selUF.dispatchEvent(new Event('change'));  // carrega municípios
+        }
+    });
+
+  /* 2. Toda vez que UF mudar, carrega municípios */
+  selUF.addEventListener('change', () => {
+      const uf = selUF.value;
+      selMun.innerHTML = '<option value="">Carregando…</option>';
+
+      if (!uf) {
+          selMun.innerHTML = '<option value="">— selecione o estado primeiro —</option>';
+          return;
+      }
+
+      fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios`)
+        .then(r => r.json())
+        .then(muns => {
+           selMun.innerHTML =
+             '<option value="">— selecione —</option>' +
+             muns.map(m => `<option value="${m.nome}">${m.nome}</option>`).join('');
+
+           /* Se já há município salvo (modo edição), seleciona-o */
+           const currentMun = '{{ form.initial.municipio|escapejs }}';
+           if (currentMun) selMun.value = currentMun;
+        })
+        .catch(() => {
+           selMun.innerHTML = '<option value="">(erro ao carregar municípios)</option>';
+        });
+  });
+});
+</script>
+{% endblock%}

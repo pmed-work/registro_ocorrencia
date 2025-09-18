@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Excluir Teor{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-danger text-white">
+    <h5 class="mb-0">Confirmação de Exclusão</h5>
+  </div>
+  <div class="card-body">
+    <p>Tem certeza de que deseja excluir o teor de notificação:</p>
+    <p><strong>{{ object.teor }}</strong></p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="d-flex justify-content-end gap-2">
+        <a href="{% url 'teor_notificacao_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-danger">Excluir</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

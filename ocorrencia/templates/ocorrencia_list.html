@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Lista de Ocorrências{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Ocorrências</h2>
+    <a href="{% url 'ocorrencia_create' %}" class="btn btn-success">
+        <i class="bi bi-plus-circle me-1"></i> Nova Ocorrência
+    </a>
+</div>
+
+<!-- Área de Filtros -->
+<form method="get" class="card p-3 mb-2">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Nº da Ocorrência</label>
+            <input type="text" name="id" value="{{ request.GET.id }}" class="form-control">
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Teor de Notificação</label>
+            <select name="teor" class="form-select">
+                <option value="">Todos</option>
+                {% for t in teores %}
+                <option value="{{ t.id }}" {% if request.GET.teor == t.id|stringformat:'s' %}selected{% endif %}>{{ t.teor }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Gestão</label>
+            <select name="gestao" id="filtro-gestao" class="form-select">
+                <option value="">Todas</option>
+                {% for g in gestoes %}
+                <option value="{{ g.id }}" {% if request.GET.gestao == g.id|stringformat:'s' %}selected{% endif %}>{{ g.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Local da Ocorrência</label>
+            <select name="local" id="filtro-local" class="form-select">
+                <option value="">Todos</option>
+                {% for local in locais %}
+                <option value="{{ local.id }}" data-gestao="{{ local.gestao.id }}" {% if request.GET.local == local.id|stringformat:'s' %}selected{% endif %}>{{ local.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-12 text-end">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+            <a href="{% url 'ocorrencia_list' %}" class="btn btn-outline-secondary">Limpar</a>
+        </div>
+    </div>
+</form>
+
+<div class="content-scroll">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Numero Ocorrência</th>
+                    <th>Gestão</th>
+                    <th>Local da Ocorrência</th>
+                    <th>Início Evento</th>
+                    <th>Término Evento</th>
+                    <th>Teor da Notificação</th>
+                    <th>Status</th>
+                    <th style="width: 110px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for oc in ocorrencias %}
+                <tr>
+                    <td>{{ oc.id }}</td>
+                    <td>{{ oc.gestao}}</td>
+                    <td>{{ oc.local_ocorrencia}}</td>
+                    <td>{{ oc.inicio_evento|date:"d/m/Y H:i" }}</td>
+                    <td>{{ oc.termino_evento|date:"d/m/Y H:i" }}</td>
+                    <td>{{ oc.teor_notificacao}}</td>
+                    <td>{{ oc.status|default:"—" }}</td>
+                    <td>
+                        <a href="{% url 'ocorrencia_detail' oc.pk %}"
+                           class="btn btn-sm btn-outline-primary">Detalhes</a>
+                        <a href="{% url 'ocorrencia_delete' oc.pk %}"
+                           class="btn btn-sm btn-outline-danger">Excluir</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-4">
+                        Nenhuma ocorrência registrada.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+  const gestaoSelect = document.getElementById("filtro-gestao");
+  const localSelect = document.getElementById("filtro-local");
+
+  function filtrarLocaisPorGestao() {
+    const gestaoSelecionada = gestaoSelect.value;
+    [...localSelect.options].forEach(option => {
+      if (!option.value) return option.hidden = false;
+      const pertence = option.dataset.gestao === gestaoSelecionada || !gestaoSelecionada;
+      option.hidden = !pertence;
+    });
+  }
+
+  gestaoSelect.addEventListener("change", filtrarLocaisPorGestao);
+  document.addEventListener("DOMContentLoaded", filtrarLocaisPorGestao);
+</script>
+{% endblock %}

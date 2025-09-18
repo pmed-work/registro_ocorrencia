@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Locais de Ocorrência{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Locais de Ocorrência</h5>
+    <a href="{% url 'local_create' %}" class="btn btn-light btn-sm">Novo Local de Ocorrência</a>
+  </div>
+  <div class="card-body p-0">
+  <table class="table table-striped table-hover mb-0">
+  <thead class="bg-primary text-white">
+    <tr>
+      <th>Nome</th><th>Gestão</th><th>Estado</th><th>Município</th><th>Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for l in locais %}
+    <tr>
+      <td>{{ l.nome }}</td>
+      <td>{{ l.gestao.nome }}</td>
+      <td>{{ l.estado }}</td>
+      <td>{{ l.municipio }}</td>
+      <td>
+        <a href="{% url 'local_edit' l.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+        <a href="{% url 'local_delete' l.pk %}" class="btn btn-sm btn-outline-danger">Excluir</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">Nenhum local cadastrado.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

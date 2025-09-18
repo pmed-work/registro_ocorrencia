@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Ocorrência {{ oc.id }}{% endblock %}
+
+{% block content %}
+<div class="content-scroll">
+
+  <div class="card shadow-sm h-100 w-100 d-flex flex-column">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+      <h4 class="mb-0">Ocorrência #{{ oc.id}}</h4>
+      <span class="badge bg-light text-dark">{{ oc.status }}</span>
+    </div>
+
+    <div class="card-body">
+      <!-- Seção 1: Dados do Evento -->
+      <h6 class="text-muted">Dados do Evento</h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label">Início do Evento</label>
+          <input type="text" class="form-control" readonly
+                 value="{{ oc.inicio_evento|date:'d/m/Y H:i' }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Término do Evento</label>
+          <input type="text" class="form-control" readonly
+                 value="{{ oc.termino_evento|date:'d/m/Y H:i' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Gestão</label>
+          <input type="text" class="form-control" readonly value="{{ oc.gestao }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Local Ocorrência</label>
+          <input type="text" class="form-control" readonly value="{{ oc.local_ocorrencia }}">
+              
+        </div>
+      </div>
+
+      <!-- Seção 2: Localização -->
+      <h6 class="text-muted">Localização</h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label">Estado</label>
+          <input type="text" class="form-control" readonly value="{{ oc.estado }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Município</label>
+          <input type="text" class="form-control" readonly value="{{ oc.municipio }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Endereço</label>
+          <input type="text" class="form-control" readonly value="{{ oc.endereco }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Referência</label>
+          <input type="text" class="form-control" readonly value="{{ oc.referencia }}">
+        </div>
+        
+      </div>
+
+      <!-- Seção 3: Detalhes Técnicos -->
+      <h6 class="text-muted">Detalhes Técnicos</h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label">Tipo do Equipamento</label>
+          <input type="text" class="form-control" readonly value="{{ oc.tipo_equipamento }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Equipamento</label>
+          <input type="text" class="form-control" readonly value="{{ oc.equipamento }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Causa Global</label>
+          <input type="text" class="form-control" readonly value="{{ oc.causa_global }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Fator Gerador</label>
+          <input type="text" class="form-control" readonly value="{{ oc.fator_gerador }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Causa Raiz</label>
+          <input type="text" class="form-control" readonly value="{{ oc.causa_raiz }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Responsabilidade</label>
+          <input type="text" class="form-control" readonly value="{{ oc.responsabilidade }}">
+        </div>
+        <div class="col-md-12">
+          <label class="form-label">Teor da Notificação</label>
+          <textarea class="form-control" rows="3" readonly>{{ oc.teor_notificacao }}</textarea>
+        </div>
+      </div>
+
+      <!-- Seção 4: Narrativa -->
+      <h6 class="text-muted">Narrativa</h6>
+      <div class="mb-3">
+        <label class="form-label">Descrição da Ocorrência</label>
+        <textarea class="form-control" rows="3" readonly>{{ oc.descricao_ocorrencia }}</textarea>
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Observação da Ocorrência</label>
+        <textarea class="form-control" rows="3" readonly>{{ oc.observacao_ocorrencia }}</textarea>
+      </div>
+
+      <!-- Botão Voltar -->
+      <div class="d-flex justify-content-end">
+        <a href="{% url 'ocorrencia_list' %}" class="btn btn-secondary">Voltar</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
